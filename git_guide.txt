@@ -58,8 +58,19 @@ git push origin <branch name>		# Push changes on a new branch. The branch is aut
 
 Now finally for pulling from the remote side and merging.
 
-git merge
-git pu
+git merge			# Combine your commit with someone else's commit that you want to download
+git pull			# Pull changes made by another user from the remote repo and puts them in your local repo
+git restore <file_name> 	# Remove local changes you have made to a file and restore the remote version
+
+The git restore command is useful if there are a couple minor local changes that are blocking you from pulling someone else's commit.
+
+Finally, how do I save my username and password for doing http/https protocols to the github website?
+
+git config --global credential.helper cache			# Store your credentials for 15 minutes 
+git config --global credential.helper 'cache --timeout=36000'	# Store your credentials for 10 hours
+
+Here is an alias that you can use to setup your github credentials at the start of a session.
+alias git_cred='git config --global credential.helper 'cache --timeout=36000'' 
 
 git --help			# Get help on git commands within your terminal
 
