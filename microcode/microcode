@@ -1,0 +1,138 @@
+# Microcode
+#
+# format
+#    SIG    name [ name ]*
+#    SIGd   name [ name ]*
+# Notes:
+#    signal order is significant
+#    SIG is the same as SIG1, a 1 bit signal
+#    name can be an _ which is a 0 bit signal non-unique name inserted for readability
+#
+# CONST   name [ name ]      # defines constants 0, 1, ...
+#
+# using signals:  name   or name=num
+#    signal ranges are not checked, num can be a number or a defined constant
+#    order of using signals is irrelevant
+#    signal list end at Eol
+#    upc is advanced at Eol
+#     
+# mnemonic OPCODE  <bit pattern>
+#    bit pattern must be casex acceptible (with ? and _)
+#    mnemonic is used to generate assembler
+#
+# label: <Eol>    # defines a uaddr constant with value of upc
+#
+# Note that symbols with names starting with UC_ will have their
+# names and values written to the sig_declare file
+# If you want a microcode address constant, this is how you access
+# it from verilog. (other than the constants in the instruction decoder)
+
+# Signals:
+SIG   MARen PCen IR1en IR2en ACCen Zen MEMen BPRen PGen PTEen
+SIG   PCout ACCout Zout MEMout IRout PTEout 
+SIG   aluinc
+SIG   id2uip gofetch
+SIG   retire
+SIG   halt
+
+
+# Paging example of fetch
+# fetch:
+# PCout MARen aluinc Zen
+# MEMout PTEen
+# MEMout PTEout IR1en
+# Zout PCen
+# PCout MARen aluinc Zen
+# MEMout PTEen
+# MEMout PTEout IR2en
+# Zout PCen id2uip
+
+# Fetch cycle begins at uip 0, 
+# It cycles twice to load a full 32-bit instruction, 16 bits at a time
+fetch:
+PCout MARen aluinc Zen
+MEMout IR1en
+Zout PCen
+PCout MARen aluinc Zen
+MEMout IR2en
+Zout PCen id2uip
+
+# DO NOT delete this UD_fault microcode it will be invoked if the opcode 
+# in the IR is illegal the mkrom program expects this to be defined
+UD_fault:
+halt retire
+
+# Microcode for the HALT instruction
+HALT OPCODE 0000000
+halt retire
+
+# Microcode for the NOP instruction
+NOP OPCODE 0000001
+retire gofetch
+
+# R-Types: funct7 rs2 rs1 funct3 rd 0110011
+RType OPCODE 0110011
+rs1 ACCout 
+rs2 ALUen ACCout Zen  
+rd Zout ACCen
+retire gofetch
+
+# Even though they are R-types, this also includes the shamt instructions
+# I-Type AL:    imm[11:0] rs1 funct3 rd 0010011
+IType OPCODE 0010011
+retire gofetch
+
+# I-Type Loads: imm[11:0] rs1 funct3 rd 0000011
+Load OPCODE 0000011
+PCout MARen aluinc Zen
+MEMout PTEen
+MEMout PTEout MARen
+MEMout PTEen
+MEMout PTEout ACCen
+Zout PCen
+retire gofetch
+
+# I-Type JALR:  imm[11:0] rs1 000    rd 1100011
+JALR OPCODE 1101111
+PCout MARen
+MEMout PTEen 
+MEMout PTEout PCen 
+retire gofetch
+
+# S-Types:  imm[11:5] rs2 rs1 funct3 imm[4:0] 0100011
+Store OPCODE 0100011
+PCout MARen aluinc Zen
+MEMout PTEen
+MEMout PTEout MARen
+MEMout PTEen
+ACCout PTEout MEMen
+Zout PCen
+retire gofetch
+
+# B-Types:  imm[12|10:5] rs2 rs1 funct3 imm[4:1|11] 1100011
+Branch OPCODE 1100011
+retire gofetch
+
+# U-Types LUI:   imm[11:5] rs2 rs1 funct3 imm[4:0] 0100011
+LUI OPCODE 0110111
+retire gofetch
+
+# U-Types AUIPC: imm[11:5] rs2 rs1 funct3 imm[4:0] 0100011
+AUIPC OPCODE 0010111
+retire gofetch
+
+# J-Types: imm[20|10:1|11|19:12] rd 1101111
+JAL OPCODE 1101111
+PCout MARen
+MEMout PTEen 
+MEMout PTEout PCen 
+retire gofetch
+
+# Fence: fm pred succ rs1 000 rd 0001111
+Fence OPCODE 0001111
+retire gofetch
+
+# ECALL/EBREAK: 00000000000?_00000_000_00000_1110011
+ECALL OPCODE 1110011
+retire gofetch
+
