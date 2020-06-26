@@ -1,0 +1,67 @@
+A guide on how to use github. Github is used for hosting software devolpment. 
+People create repositories or "repos" for short and upload files into them. 
+Github is great for keeping track of version history. It allows multiple people to work on a project at once.
+
+This guide will go through how to do git terminal commands. Through this, you will be able to work on a repo in your linux terminal.
+
+To start out, naviagte to a folder where you want to store your project.
+
+mkdir <directory_name> 		# Creates a new directory folder if needed  
+
+git init 			# Initialize a new local repo in your current directory
+git clone <url>			# Clones an already existing remote repo into a local repo in the current directory
+
+
+touch <new_file>		# In general, use the touch command to create a new file
+vi <filename>			# You can also use vi or vim command to open a new file, or any file for that matter, in vim
+
+Vim as a text editor is a whole other beast. Type vimtutor into your terminal for help. Here are the basics:
+			i 	# insert mode, use this to type and delete freely
+			esc	# used to exit any mode that you may have entered
+			:w 	# write, saves the file 
+			:q	# quit, exits back to terminal
+			:wq	# write and quit
+
+A commit is a list of edits that you want to make to the repository such as adding files, removing files or editing files.
+
+git add <filename>		# Add a file in the current directory to a commit
+git add .			# Tracks all files in the current directory. Add everything to the commit at once
+git add -u			# Tracks all deleted files
+git status			# Check the status of your current commit, you can view your edits before you commit them this way
+git rm --cached <filename>	# Removes a file from your commit
+git commit			# Performs your current commit to the local repo. This is how you set your edits in stone.
+
+git commit -m "message here" 	# If you want to skip the extra message screen use this. Your message should be about the commit.			
+
+You can ignore files in the commit with a .gitignore file. Create a file titled .gitignore in your repo directory.
+Inside the file add the names of files to ignore line by line. You can also specify groups of files with wildcards.
+
+git config --global core.excludesfile ~/.gitignore_global	# Creates a global gitignore file for all your projects	
+
+Suppose you want to edit the project but are worried about making changes to the main project while developing.
+This where branches come into play. A person can make a in a repo branch that copies the project. 
+This way they can make personal edits while not affecting the master branch that other people may also be looking at. 
+Once you're satisfied with your changes in a branch, you can merge your changes from your branch into the master branch.
+
+git checkout <branch_name>	# Switches to the specified branch
+git checkout master		# Switch back to the master branch, the main project location
+git checkout -b <name>		# Adding the option -b causes a new branch to be created and then you check it out as well
+git checkout -b --orphan <name> # Creates a new branch that is completely blank
+git branch			# List all the branches in the repo
+
+Now that you have commited your local repo, you can push this local repo to a remote one on GitHub's site.
+
+git remote add <remote> <url>		# Choose what remote repo you want this local one to be connected to
+git push <remote>			# Push your local repo to the remote repo
+git push --set-upstream <remote> master	# Designate upstream connection for the first time you push
+git push origin <branch name>		# Push changes on a new branch. The branch is automatically created on the remote side
+
+Now finally for pulling from the remote side and merging.
+
+git merge
+git pu
+
+git --help			# Get help on git commands within your terminal
+
+Go to https://git-scm.com/ for more information on commands.		
+A terminal cheat sheet is also found here: https://gist.github.com/cferdinandi/ef665330286fd5d7127d	
