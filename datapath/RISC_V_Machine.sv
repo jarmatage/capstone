@@ -121,7 +121,7 @@ module RISC_V_Machine
 	// A MUX that determines the memory address depending on the current paging signals
 	always_comb begin 
 		priority case (1'b1)
-			!PG  	 : memAddr = { 2'd0, MAR }; 
+			!PG    : memAddr = { 2'd0, MAR }; 
 			PTEen  : memAddr = { BPR, MAR[5:4] };
 			PTEout : memAddr = { PTE[5:2], MAR[3:0] };
 			default: memAddr = { 2'd0, MAR };
@@ -134,7 +134,7 @@ module RISC_V_Machine
 	logic ALUOp, Rtype, Itype;
 	assign Rtype = (opcode == 7'b0110011); 
 	assign Itype = (opcode == 7'b0010011); 
-	assign ALUOp = func7[5] && Rtype || 
+	assign ALUOp = func7[5] && (Rtype || Itype); 
 
 	// The second input to the ALU is determined based upon the instruction type. 	
 	assign ALUSrc1 = RS1;
