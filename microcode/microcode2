@@ -1,0 +1,105 @@
+# Microcode
+#
+# format
+#    SIG    name [ name ]*
+#    SIGd   name [ name ]*
+# 
+# Notes:
+#    signal order is significant
+#    SIG is the same as SIG1, a 1 bit signal
+#    name can be an _ which is a 0 bit signal non-unique name inserted for readability
+#
+# CONST   name [ name ]      # defines constants 0, 1, ...
+#
+# using signals:  name   or name=num
+#    signal ranges are not checked, num can be a number or a defined constant
+#    order of using signals is irrelevant
+#    signal list end at Eol
+#    upc is advanced at Eol
+#     
+# mnemonic OPCODE  <bit pattern>
+#    bit pattern must be casex acceptible (with ? and _)
+#    mnemonic is used to generate assembler
+#
+# label: <Eol>    # defines a uaddr constant with value of upc
+#
+# Note that symbols with names starting with UC_ will have their
+# names and values written to the sig_declare file
+# If you want a microcode address constant, this is how you access
+# it from verilog. (other than the constants in the instruction decoder)
+#
+#######################################################################################
+
+# Signals:
+SIG Rtype Itype Stype Utype Btype Jtype
+SIG MemtoReg CSRtoReg regwrite csrwrite
+SIG MemRead MemWrite
+SIG PCen IRen
+SIG LUI JAL JALR 
+SIG id2uip gofetch retire halt
+
+# Fetch cycles twice to load 32-bit instruction, 16 bits at a time
+fetch:
+
+# Protocol for an illegal opcode 
+UD_fault:
+halt retire
+
+# R-Types: funct7 rs2 rs1 funct3 rd 0110011
+R-TYPE OPCODE 0110011
+
+retire gofetch
+
+# I-Type Arithmetic: imm[11:0] rs1 funct3 rd 0010011
+I-TYPE OPCODE 0010011
+
+retire gofetch
+
+# I-Type Loads: imm[11:0] rs1 funct3 rd 0000011
+LOAD OPCODE 0000011
+
+retire gofetch
+
+# I-Type JALR: imm[11:0] rs1 000 rd 1100011
+JALR OPCODE 1101111
+
+retire gofetch
+
+# S-Types: imm[11:5] rs2 rs1 funct3 imm[4:0] 0100011
+STORE OPCODE 0100011
+
+retire gofetch
+
+# B-Types: imm[12|10:5] rs2 rs1 funct3 imm[4:1|11] 1100011
+BRANCH OPCODE 1100011
+
+retire gofetch
+
+# U-Types LUI: imm[11:5] rs2 rs1 funct3 imm[4:0] 0100011
+LUI OPCODE 0110111
+
+retire gofetch
+
+# U-Types AUIPC: imm[11:5] rs2 rs1 funct3 imm[4:0] 0100011
+AUIPC OPCODE 0010111
+
+retire gofetch
+
+# J-Types: imm[20|10:1|11|19:12] rd 1101111
+JAL OPCODE 1101111
+
+retire gofetch
+
+# FENCE: fm pred succ rs1 000 rd 0001111 (NOP for atomic CPU) 
+FENCE OPCODE 0001111
+retire gofetch
+
+# ECALL(0) / EBREAK(1): 00000000000?_00000_000_00000_1110011
+ECALL OPCODE 1110011
+
+retire gofetch
+
+# Zicsr: csr[11:0] rs1 func3 rd 1110011
+Zicsr OPCODE 1110011
+
+retire gofetch
