@@ -191,7 +191,18 @@ module RISC_V_CPU(
 		.wrt(MemWrite),
 		.read(MemRead),
 		.clk(clk),
-		.rst(rst) );	
+		.rst(rst) 
+		.DQ(DRAM_DQ),
+		.DRAM_ADDR(ADDR),
+		.BA(DRAM_BA),
+		.CAS(DRAM_CAS_N, 
+		.CKE(DRAM_CKE,
+		.DRAM_CLK(DRAM_CLK), 
+		.CS(DRAM_CS_N), 
+		.LDQM(DRAM_LDQM),
+		.RAS(DRAM_RAS_N),
+		.UDQM(DRAM_UDQM),
+		.WE(DRAM_WE_N) );	
 	
 	// PS/2 mouse input reciever
 	// mouse_top my_mouse( );
