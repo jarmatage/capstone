@@ -172,7 +172,7 @@ module RISC_V_CPU(
 		.branch(ALU_branch), 
 		.func3(func3),
 		.func7(func7),
-		.op({Btype,Rtype||Itype}) );
+		.op({Btype,Rtype});
 
 	// CSR File
 	csrfile #(bW,213) my_CSRs( 
