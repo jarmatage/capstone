@@ -34,10 +34,9 @@
 SIG Rtype Itype Stype Utype Btype Jtype
 SIG MemtoReg CSRtoReg regwrite csrwrite
 SIG MemRead MemWrite
-SIG PCen IRen
+SIG PCen IRen PCtoMem
 SIG LUI JAL JALR AUIPC
 SIG id2uip gofetch retire halt
-SIG nop
 
 # NOTE: Rytpe signals switches the ALU to arithmetic mode and does
 # not mess with the immediates at all
@@ -54,6 +53,8 @@ SIG nop
 
 # Fetch cycles twice to load 32-bit instruction, 16 bits at a time
 fetch:
+PCtoMem MemRead IRen
+id2uip
 
 # Protocol for an illegal opcode 
 UD_fault:
@@ -62,20 +63,20 @@ halt retire
 # R-Types: funct7 rs2 rs1 funct3 rd 0110011
 R-TYPE OPCODE 0110011
 Rtype
-RegWrite
+RegWrite PCen
 retire gofetch
 
 # I-Type Arithmetic: imm[11:0] rs1 funct3 rd 0010011
 I-TYPE OPCODE 0010011
 Rtype Itype
-RegWrite
+RegWrite PCen
 retire gofetch
 
 # I-Type Loads: imm[11:0] rs1 funct3 rd 0000011
 LOAD OPCODE 0000011
 Itype
 MemRead
-MemtoReg RegWrite
+MemtoReg RegWrite PCen
 retire gofetch
 
 # I-Type JALR: imm[11:0] rs1 000 rd 1100011
@@ -87,7 +88,7 @@ retire gofetch
 # S-Types: imm[11:5] rs2 rs1 funct3 imm[4:0] 0100011
 STORE OPCODE 0100011
 Stype
-MemWrite
+MemWrite PCen
 retire gofetch
 
 # B-Types: imm[12|10:5] rs2 rs1 funct3 imm[4:1|11] 1100011
@@ -98,13 +99,13 @@ retire gofetch
 
 # U-Types LUI: imm[11:5] rs2 rs1 funct3 imm[4:0] 0100011
 LUI OPCODE 0110111
-LUI RegWrite
+LUI RegWrite PCen
 retire gofetch
 
 # U-Types AUIPC: imm[11:5] rs2 rs1 funct3 imm[4:0] 0100011
 AUIPC OPCODE 0010111
 Utype AUIPC
-RegWrite
+RegWrite PCen
 retire gofetch
 
 # J-Types: imm[20|10:1|11|19:12] rd 1101111
@@ -115,6 +116,7 @@ retire gofetch
 
 # FENCE: fm pred succ rs1 000 rd 0001111 (NOP for atomic CPU) 
 FENCE OPCODE 0001111
+PCen
 retire gofetch
 
 # ECALL(0) / EBREAK(1): 00000000000?_00000_000_00000_1110011
@@ -125,5 +127,5 @@ retire gofetch
 # Zicsr: csr[11:0] rs1 func3 rd 1110011
 Zicsr OPCODE 1110011
 CSRtoReg RegWrite
-csrwrite
+csrwrite PCen
 retire gofetch
