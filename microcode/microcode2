@@ -35,8 +35,22 @@ SIG Rtype Itype Stype Utype Btype Jtype
 SIG MemtoReg CSRtoReg regwrite csrwrite
 SIG MemRead MemWrite
 SIG PCen IRen
-SIG LUI JAL JALR 
+SIG LUI JAL JALR AUIPC
 SIG id2uip gofetch retire halt
+SIG nop
+
+# NOTE: Rytpe signals switches the ALU to arithmetic mode and does
+# not mess with the immediates at all
+# By default, the ALU performs add
+
+# All instructions are written with the following cycles in mind:
+# IF (instruction fetch)
+# ID (instruction decode)
+# EX (execute)
+# MEM (memory read/write)
+# WB (write back)
+# IF cycle always happens before instruction specific microcode is generated 
+# ID cycle happens the same clock cycle as microcode generation
 
 # Fetch cycles twice to load 32-bit instruction, 16 bits at a time
 fetch:
@@ -47,47 +61,56 @@ halt retire
 
 # R-Types: funct7 rs2 rs1 funct3 rd 0110011
 R-TYPE OPCODE 0110011
-
+Rtype
+RegWrite
 retire gofetch
 
 # I-Type Arithmetic: imm[11:0] rs1 funct3 rd 0010011
 I-TYPE OPCODE 0010011
-
+Rtype Itype
+RegWrite
 retire gofetch
 
 # I-Type Loads: imm[11:0] rs1 funct3 rd 0000011
 LOAD OPCODE 0000011
-
+Itype
+MemRead
+MemtoReg RegWrite
 retire gofetch
 
 # I-Type JALR: imm[11:0] rs1 000 rd 1100011
 JALR OPCODE 1101111
-
+Itype JAL RegWrite
+JALR PCen
 retire gofetch
 
 # S-Types: imm[11:5] rs2 rs1 funct3 imm[4:0] 0100011
 STORE OPCODE 0100011
-
+Stype
+MemWrite
 retire gofetch
 
 # B-Types: imm[12|10:5] rs2 rs1 funct3 imm[4:1|11] 1100011
 BRANCH OPCODE 1100011
-
+Btype
+PCen
 retire gofetch
 
 # U-Types LUI: imm[11:5] rs2 rs1 funct3 imm[4:0] 0100011
 LUI OPCODE 0110111
-
+LUI RegWrite
 retire gofetch
 
 # U-Types AUIPC: imm[11:5] rs2 rs1 funct3 imm[4:0] 0100011
 AUIPC OPCODE 0010111
-
+Utype AUIPC
+RegWrite
 retire gofetch
 
 # J-Types: imm[20|10:1|11|19:12] rd 1101111
 JAL OPCODE 1101111
-
+JAL RegWrite
+Jtype PCen
 retire gofetch
 
 # FENCE: fm pred succ rs1 000 rd 0001111 (NOP for atomic CPU) 
@@ -101,5 +124,6 @@ retire gofetch
 
 # Zicsr: csr[11:0] rs1 func3 rd 1110011
 Zicsr OPCODE 1110011
-
+CSRtoReg RegWrite
+csrwrite
 retire gofetch
