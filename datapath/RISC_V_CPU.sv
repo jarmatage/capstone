@@ -150,7 +150,7 @@ module RISC_V_CPU(
 	//SD_top my_IM( .addr(PC), .IR(IR) );
 
 	// Microcode (Controls Generation)
-	//microcode_top my_ucode( );
+	microcode_top my_ucode( );
 
 	// Register File
 	regfile #(bW) my_RF( 
