@@ -65,6 +65,7 @@ module RISC_V_CPU(
 
 	// Parameters
 	parameter int bW=32;
+	`include "sig_declare.h"
 	
 	// Internal Signals
 	logic clk;						// cpu clock
@@ -147,10 +148,10 @@ module RISC_V_CPU(
 	dffr #(bW) myPC( .d(nxtIR), .q(IR), .r(32'd0), .clk(clk), .en(IRen), .rst(rst) );
 	
 	// SD Card Reader (Instruction Memory)
-	//SD_top my_IM( .addr(PC), .IR(IR) );
+	SD_top my_IM( .addr(PC), .IR(IR) );
 
 	// Microcode (Controls Generation)
-	microcode_top my_ucode( );
+	microcode_top #(bW,uw,ua) my_ucode( .IR(IR), .sig(sig) );
 
 	// Register File
 	regfile #(bW) my_RF( 
