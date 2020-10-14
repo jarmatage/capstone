@@ -1,0 +1,60 @@
+baseAddress = 13'h008c;
+
+assign mtvec = baseAddress;
+assign mepc = PC;
+
+//imm[31:12] rd opcode
+AUIPC 20'd0 5'd2 7'b0010111
+
+
+//set mepc
+//imm[11:0] rs1 func3 rd opcode
+CSRRW 12'h341 5'd2 3'b001 5'd0 7'b1110011
+
+
+
+//setting mPP=10 at mstatus[12:11]
+
+ADDI 12'd1 5'd0 3'b000 5'd18 7'b0010011
+
+SLLI 12'd12 5'd18 3'b001 5'd18 7'b0010011
+
+//set bit of mPP in mstatus
+CSRRS 12'300 5'd18 3'b010 5'd0 7'b1110011
+
+SRLI 12'd1 5'd18 3'b101 5'd18 7'b0010011
+
+//clear bit of mPP in mstatus
+CSRRC 12'300 5'd18 3'b011 5'd0 7'b1110011
+
+
+//take exception code and store it into register 18
+
+
+//set mcause
+CSRRW 12'h342 5'd18 3'b001 5'd0 7'b1110011
+
+
+
+
+//set mtval with a branch to decide whether to grab virtual address or IR
+//branch (choose VA or PC)
+BNE 1'd0 6'd0 5'd2 5'd18 3'b001 4'b0100 1'd0 7'b1100011
+
+//load value of PC to get IR
+LW 12'd0 5'd2 3'b010 5'd18 7'b0000011
+
+//placing address of next CSRRW (The one to get mtval)
+JAL imm[20] imm[10:1] imm[11] imm[19:12] 5'd0 7'b1101111
+
+//load VA
+
+
+//mtval
+CSRRW 12'h343 5'd18 3'b001 5'd0 7'b1110011
+
+//return MRET value
+//MRET func12 rs1 func3 rd opcode
+MRET 12'h302 5'd0 3'b000 5'd0 7'b1110011
+
+
