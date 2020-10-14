@@ -129,3 +129,12 @@ Zicsr OPCODE 1110011
 CSRtoReg RegWrite
 csrwrite PCen
 retire gofetch
+
+# xRET: func12 rs1 func3 rd 1110011
+xRET OPCODE 1110011
+CSRtoReg RegWrite
+Itype
+JALR PCen
+retire gofetch
+
+
